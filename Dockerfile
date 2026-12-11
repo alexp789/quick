@@ -11,11 +11,8 @@ RUN npm ci
 COPY . .
 RUN npx expo export --platform web
 
-# Stage 2: Serve static content with Nginx
-FROM nginx:alpine AS runner
-
-# Remove default Nginx website configuration
-RUN rm -rf /etc/nginx/conf.d/default.conf
+# Stage 2: Serve static content with unprivileged Nginx (non-root)
+FROM nginxinc/nginx-unprivileged:alpine AS runner
 
 # Copy custom Nginx configuration optimized for SPA and PWA service worker
 COPY nginx.conf /etc/nginx/conf.d/default.conf
@@ -24,10 +21,10 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 # Expose HTTP port
-EXPOSE 80
+EXPOSE 8080
 
 # Healthcheck
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget --quiet --tries=1 --spider http://127.0.0.1/healthz || exit 1
+  CMD wget --quiet --tries=1 --spider http://127.0.0.1:8080/healthz || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
