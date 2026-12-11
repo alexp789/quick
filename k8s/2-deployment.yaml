@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/alexp789/quick:latest
+          image: ghcr.io/alexp789/quick@sha256:f5f72b72365240eaf297f49f0aeeea7fef91d9828b0ce9a7f1fc721f80e5367e
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
